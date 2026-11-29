@@ -602,11 +602,11 @@ function isAnim(u,m){return m=='image/gif'?true:m=='image/webp'?webpChunk(u,'ANI
 function animFix(u,m){if(m=='image/gif')return gifLoop(u);if(m=='image/webp'){const p=webpChunk(u,'ANIM');if(p<0)return u;const v=u.slice();v[p+12]=0;v[p+13]=0;return v}if(m=='image/png'){const p=apngChunk(u,'acTL');if(p<0)return u;const v=u.slice();v[p+12]=v[p+13]=v[p+14]=v[p+15]=0;const c=crc32(v,p+4,p+16);v[p+16]=c>>>24;v[p+17]=c>>>16&255;v[p+18]=c>>>8&255;v[p+19]=c&255;return v}return u}
 const gifUrl=async(b,m)=>{m=m||b.type||'image/gif';return URL.createObjectURL(new Blob([animFix(new Uint8Array(await b.arrayBuffer()),m)],{type:m}))};
 const avTf=g=>'translate('+(+g.x||0)+'%,'+(+g.y||0)+'%) rotate('+(+g.r||0)+'deg) scale('+(+g.s||1)+')';
-function avgUrl(g){const key=g.n?g.n:'k:'+g.k,c=gcache[key];if(c)return c.url||'';gcache[key]={url:''};(g.n?r2blob(g.n):fsGet('avparts',g.k,g.p||1).then(d=>fetch(d)).then(r=>r.blob())).then(b=>gifUrl(b,g.m||'image/gif')).then(u=>{gcache[key].url=u;rn()}).catch(()=>{});return''}
+function avgUrl(g){const key=g.n?g.n:'k:'+g.k,c=gcache[key];if(c)return c.url||'';gcache[key]={url:''};(g.n?r2blob(g.n):fsGet('avparts',g.k,g.p||1).then(d=>fetch(d)).then(r=>r.blob())).then(b=>gifUrl(b,g.m||'image/gif')).then(u=>{gcache[key].url=u;rn()}).catch(e=>{note('Не удалось загрузить анимацию аватарки: '+(e&&e.message||e))});return''}
 let aveM='image/gif';
 async function aveOpen(f,keep){aveKeep=keep;aveGif=false;aveF=f;if(f&&/^image\/(gif|webp|png)$/.test(f.type)){try{const u=new Uint8Array(await f.arrayBuffer());if(isAnim(u,f.type)){if(f.size>10*1024*1024)note('Анимация больше 10 МБ, будет неподвижная картинка');else{aveGif=true;aveM=f.type;aveF=new File([animFix(u,f.type)],'a.'+f.type.slice(6),{type:f.type})}}}catch(e){}}
  if(aveSrc&&aveSrc.startsWith('blob:')&&!Object.values(gcache).some(c=>c.url==aveSrc))URL.revokeObjectURL(aveSrc);aveSrc=keep?keep.src:URL.createObjectURL(aveF);aveT=keep&&keep.t?{...keep.t}:{x:0,y:0,s:1,r:0};if(keep&&keep.gif){aveGif=true;aveM=keep.m||'image/gif'}
- $('avg').src=aveSrc;$('avm').textContent=aveGif?'Анимация останется живой и будет повторяться. Двигай пальцем, приближай двумя пальцами':'Двигай пальцем, приближай двумя пальцами';aveUI();$('ave').classList.add('on')}
+ $('avg').src=aveSrc;$('avm').innerHTML=(f?'Файл: '+esc(f.type||'неизвестный тип')+', '+Math.round(f.size/1024)+' КБ · '+(aveGif?'<b style="color:#7dff9a">анимация ✅</b>':'<b style="color:#ffd84a">неподвижная картинка</b>')+'<br>':keep&&keep.gif?'Сохранённая анимация ✅<br>':'')+'Двигай пальцем, приближай двумя пальцами';aveUI();$('ave').classList.add('on')}
 function aveCur(){const p=myP();if(p.avG&&(p.avG.n||p.avG.k)){const u=avgUrl(p.avG);if(!u){note('Аватарка ещё загружается, попробуй через секунду');return}aveOpen(null,{src:u,t:p.avG,gif:true,m:p.avG.m||'image/gif',n:p.avG.n||null,k:p.avG.k||null,p:p.avG.p||0});return}if(!p.avatar){pickAva();return}aveOpen(null,{src:p.avatar})}
 function aveUI(){const t=aveT;$('avg').style.transform=avTf(t);$('avz').value=Math.round(t.s*100);$('avr').value=Math.round(t.r)}
 function aveS(k,v){aveT[k]=v;aveUI()}
@@ -931,7 +931,7 @@ function clrNow(){initCv();sendOp({k:'c',p:[]});hist[hist.length-1].ob=JSON.stri
 function saveImg(){initCv();const q=2,c=document.createElement('canvas');c.width=CW*q;c.height=CH*q;const x=c.getContext('2d');x.scale(q,q);x.fillStyle=paper();x.fillRect(0,0,CW,CH);if(tplImg&&tplMode=='bg')x.drawImage(tplImg,0,0,CW,CH);x.drawImage(fil,0,0,CW,CH);x.drawImage(fl,0,0,CW,CH);drawObjs(x);if(tplImg&&tplMode=='lines')x.drawImage(tplImg,0,0,CW,CH);c.toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='vdvoem-'+today+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)},'image/png')}
 (function(){let h='';[1,2,3,4,5,6,7,8,9,'C',0,'⌫'].forEach(d=>h+='<button'+(isNaN(d)?' class="fn"':'')+' onclick="key(\''+d+'\')">'+d+'</button>');$('kp').innerHTML=h})();
 if(hasPin())lockUI('unlock');
-const VER='2026-11-30y';
+const VER='2026-11-30z';
 async function chkVer(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==VER)$('up').style.display='flex'}catch(e){}}
 const doUpd=()=>{location.replace(location.pathname+'?u='+Date.now())};
 setTimeout(chkVer,3000);setInterval(chkVer,600000);
