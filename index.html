@@ -62,7 +62,7 @@ nav button{flex:1;background:none;color:var(--mu);border-radius:22px;padding:8px
 .pd{position:absolute;top:3px;right:4px;width:7px;height:9px;border-radius:50%;border:1.5px dashed #ff4d6d}.nt{position:absolute;left:4px;top:4px;width:5px;height:5px;border-radius:50%;background:var(--ac2)}
 .mo button{font-size:22px;padding:6px 9px;margin:0 4px 4px 0}
  img.fc{display:inline-block;vertical-align:middle;object-fit:contain;filter:drop-shadow(0 2px 4px #0006)}.cal button span img.fc{width:30px;height:30px;max-width:100%;margin-top:1px}.cal button{min-width:0}.mo button img.fc{width:36px;height:36px}.mo button:has(img.fc){padding:2px 3px}.mgrid b img.fc{width:54px;height:54px}.mu img.fc,.wkd img.fc{width:30px;height:30px}#td img.fc{width:38px;height:38px}.pgrid img.fc{width:34px;height:34px}
-.cal.tog button{aspect-ratio:auto;min-height:58px;justify-content:flex-start;padding-top:3px}.cal.tog .dbl{position:relative;width:100%;height:44px;display:block;min-height:0}.cal.tog .dbl img.fc,.cal.tog .dbl i.fe{position:absolute;width:26px;height:26px;margin:0}.cal.tog .dbl .f1{left:-2px;top:0;z-index:2}.cal.tog .dbl .f2{right:-2px;bottom:0}.cal.tog i.fe{border-radius:50%;border:1.5px dashed #ffffff22;width:20px!important;height:20px!important;margin:4px}.cal.tog .dbl span.f1,.cal.tog .dbl span.f2{font-size:18px;position:absolute}
+.cal.tog button{aspect-ratio:auto;min-height:58px;justify-content:flex-start;padding-top:3px}.cal.tog .dbl{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0;margin-top:1px}.cal.tog .dbl img.fc,.cal.tog .dbl i.fe{position:static;width:30px;height:30px;max-width:100%;margin:0}.cal.tog .dbl img.f2{opacity:.97}.cal.tog i.fe{display:block;border-radius:50%;border:1.5px dashed #ffffff22;width:20px!important;height:20px!important;margin:5px 0!important;box-sizing:border-box}.cal.tog .dbl span.f1,.cal.tog .dbl span.f2{font-size:20px;line-height:30px;height:30px}.cal.tog button{min-height:84px}
 .tgd{display:flex;gap:10px;align-items:center;padding:8px;border-radius:14px;background:#ffffff08;margin-top:8px}.tgd img.fc{width:64px;height:64px}.tgd .em2{font-size:40px;width:64px;text-align:center;display:inline-block}
 .msg{max-width:80%;margin:6px 0 6px auto;background:linear-gradient(135deg,var(--ac),#e97ba0);color:#2a1020;padding:8px 12px;border-radius:16px 16px 4px 16px;word-break:break-word}.msg.o{margin:6px auto 6px 0;background:#ffffff1c;color:var(--tx);border-radius:16px 16px 16px 4px}
 canvas{width:100%;height:300px;background:#2a1a30;border-radius:14px;border:1px solid var(--bd);touch-action:none}
@@ -1026,7 +1026,7 @@ Object.assign(window,{cnUpload,cnUpX,cnPickV,cnDelV});
 
 Object.assign(window,{cnJoin,cnToggle,cnSkip,cnScrub,cnScrubEnd,cnStart,cnPick,cnReact,cnMsg,cnFs});
 
-const VER='2026-11-30n';
+const VER='2026-11-30o';
 async function chkVer(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==VER)$('up').style.display='flex'}catch(e){}}
 const doUpd=()=>{location.replace(location.pathname+'?u='+Date.now())};
 setTimeout(chkVer,3000);setInterval(chkVer,600000);
