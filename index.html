@@ -16,7 +16,17 @@
 body{margin:0;color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding-bottom:84px;background:radial-gradient(circle at 20% 10%,var(--g1) 0,transparent 45%),radial-gradient(circle at 85% 60%,var(--g2) 0,transparent 50%),var(--bg)}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 12% 20%,#fff8 50%,transparent),radial-gradient(1px 1px at 70% 12%,#fff9 50%,transparent),radial-gradient(1.5px 1.5px at 88% 38%,#f5c9a8cc 50%,transparent),radial-gradient(1px 1px at 30% 62%,#fff7 50%,transparent),radial-gradient(1.5px 1.5px at 55% 85%,#ff8fb1aa 50%,transparent),radial-gradient(1px 1px at 8% 80%,#fff6 50%,transparent)}
 main{max-width:480px;margin:0 auto;padding:14px 16px;position:relative}
-.logo{font:400 40px/1.1 'Marck Script','Playfair Display',Georgia,serif;background:linear-gradient(90deg,#ffd3e6,#c9b6ff,#9fd8ff,#ffd3e6);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite;filter:drop-shadow(0 0 10px #ff8fb166)}
+.logo{position:relative;display:inline-block;font:600 46px/1.05 'Cormorant Garamond','Playfair Display',Georgia,serif;letter-spacing:.5px;background:linear-gradient(100deg,#fff6fb 0%,#ffd0e8 14%,#e8dbff 28%,#cdf3ec 38%,#fff 48%,#efd2ff 60%,#ffc4e1 76%,#fff2fa 88%,#e3d6ff 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lgIr 10s ease-in-out infinite alternate;filter:drop-shadow(0 0 1px #fff8) drop-shadow(0 0 10px #ff9ccf66)}
+.logo::before,.logo::after{content:attr(data-t);position:absolute;left:0;top:0;pointer-events:none}
+.logo::before{z-index:-1;color:#ffc2e6;filter:blur(9px);opacity:.35;animation:lgGl 4s ease-in-out infinite;will-change:opacity}
+.logo::after{background:linear-gradient(105deg,transparent 42%,#ffffffcc 48%,#fff 50%,#ffffffcc 52%,transparent 58%) no-repeat;background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lgSw 6s ease-in-out infinite}
+.logo .ls{position:absolute;font-style:normal;color:#fff;font-size:11px;line-height:1;text-shadow:0 0 5px #fff,0 0 12px #ffb3dc;animation:tw 3.2s ease-in-out infinite;pointer-events:none}.logo .s1{left:29%;top:-3px}.logo .s2{right:-6px;top:22%;font-size:9px;animation-delay:1.1s}.logo .s3{left:57%;bottom:4px;font-size:8px;animation-delay:2s}
+@keyframes lgIr{to{background-position:100% 0}}@keyframes lgGl{0%,100%{opacity:.25}50%{opacity:.6}}@keyframes lgSw{0%{background-position:100% 0}40%,100%{background-position:0% 0}}
+#lgi{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden}#lgi .bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#3b1f5e 0%,#1c1030 55%,#0c0716 100%);transition:opacity .8s ease}
+#lgi .lw{position:relative;transition:transform .95s cubic-bezier(.65,0,.25,1);will-change:transform}#lgi .logo{font-size:66px;animation:lgIn 1.4s cubic-bezier(.2,.7,.2,1) both,lgIr 10s ease-in-out infinite alternate}#lgi .logo::after{animation:lgSw 1.5s .7s ease-in-out both}
+#lgi .fl{position:absolute;left:50%;top:50%;width:340px;height:2px;margin:-1px 0 0 -170px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 18px 3px #ffc6e6aa;opacity:0;animation:lgFl 1.6s .35s ease-out both}#lgi .bl{position:absolute;left:50%;top:50%;width:220px;height:220px;margin:-110px;border-radius:50%;background:radial-gradient(circle,#ffd6ee66,#b48cff22 45%,transparent 70%);opacity:0;animation:lgBl 1.8s .2s ease-out both}
+@keyframes lgIn{0%{opacity:0;filter:blur(14px);letter-spacing:16px}55%{opacity:1;filter:blur(0)}100%{opacity:1;filter:drop-shadow(0 0 1px #fff8) drop-shadow(0 0 10px #ff9ccf66);letter-spacing:.5px}}@keyframes lgFl{0%{opacity:0;transform:scaleX(.1)}35%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1.4)}}@keyframes lgBl{0%{opacity:0;transform:scale(.4)}40%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
+@media (prefers-reduced-motion:reduce){.logo,.logo::before,.logo::after,.logo .ls{animation:none}}
 .ib{background:var(--cd);border:1px solid var(--bd);color:var(--tx);border-radius:14px;padding:8px 12px}
 h1{text-align:center;font-size:26px;margin:14px 0 2px;font-weight:600}h2{margin:0;font-size:22px}.sub{text-align:center;color:var(--mu)}
 .i{display:inline-block;width:var(--s,28px);height:var(--s,28px);background:url(icons.png) no-repeat;background-size:calc(var(--s,28px)*10) var(--s,28px);vertical-align:middle;flex:none}
@@ -202,7 +212,7 @@ nav button{font-size:10px;padding:8px 1px}.nvi{display:block;height:28px;line-he
 <div class="upb" id="up"><span>Доступно обновление ✨</span><button onclick="doUpd()">Обновить</button></div>
 <div class="tl" id="tl"></div>
 <div class="ov" id="lk"><div class="lkc"><span class="i i6" style="--s:72px"></span><div class="lkt" id="lkt">Введите код</div><div class="dots" id="dots"><i></i><i></i><i></i><i></i></div><div class="err" id="lke"></div><div class="kp" id="kp"></div><button class="s" id="lkf" onclick="forgot()" style="margin-top:6px">Забыли код?</button></div></div>
-<div class="ov" id="au"><div><div style="text-align:center"><span class="i i9" style="--s:84px"></span></div><div class="logo" style="text-align:center;font-size:44px;margin-bottom:18px">vdvoem</div>
+<div class="ov" id="au"><div><div style="text-align:center"><span class="i i9" style="--s:84px"></span></div><div style="text-align:center;margin-bottom:18px"><div class="logo" data-t="vdvoem" style="font-size:52px">vdvoem<i class="ls s1">✦</i><i class="ls s2">✧</i></div></div>
 <input id="em" type="email" placeholder="Почта" autocomplete="email"><input id="pw" type="password" placeholder="Пароль (минимум 6 символов)" autocomplete="current-password">
 <div class="err" id="ae"></div><button style="width:100%;margin-bottom:8px" onclick="login(false)">Войти</button><button class="s" style="width:100%" onclick="login(true)">Создать аккаунт</button></div></div>
 <div class="ov" id="pr"><div><h1 style="margin-top:0">Давайте познакомимся</h1><div class="sub" style="margin-bottom:14px">Как вас зовут?</div>
@@ -213,7 +223,7 @@ nav button{font-size:10px;padding:8px 1px}.nvi{display:block;height:28px;line-he
 <div class="md" id="mm" onclick="if(event.target===this)closeMm()"><div id="mmc"></div></div>
 <div class="md" id="vw" onclick="if(event.target===this)closeVw()"><div id="vwc"></div></div>
 <main id="app" style="display:none">
-<header><div class="logo">vdvoem</div></header>
+<header><div class="logo" data-t="vdvoem">vdvoem<i class="ls s1">✦</i><i class="ls s2">✧</i><i class="ls s3">✦</i></div></header>
 <section class="tab on" id="t0">
 <h1>Наша история любви</h1><div class="crystal-signature" id="csg"><span class="crystal-name" id="cn1"></span><span class="floating-heart"><svg class="heart-gem" viewBox="0 0 32 30" aria-hidden="true"><defs><linearGradient id="hgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffc8ed"/><stop offset=".5" stop-color="#ff77c8"/><stop offset=".78" stop-color="#bd70ff"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path d="M16 29C4 20 1 14 1 9 1 4 5 1 9 1c3 0 6 2 7 4 1-2 4-4 7-4 4 0 8 3 8 8 0 5-3 11-15 20z" fill="url(#hgm)" stroke="#fff" stroke-opacity=".7" stroke-width="1"/><path d="M7 5c2-2 5-2 6 0" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.6" stroke-linecap="round"/></svg><span class="heart-spark spark-one">✦</span><span class="heart-spark spark-two">✧</span></span><span class="crystal-name" id="cn2"></span></div>
 <div id="nm" style="display:none"></div>
@@ -380,7 +390,11 @@ const getTh=()=>{try{return localStorage.getItem('vdvoem_th')||'plum'}catch(e){r
 document.documentElement.dataset.th=getTh();
 function note(t){const b=$('er');b.textContent=t;b.style.display='block';clearTimeout(note.t);note.t=setTimeout(()=>b.style.display='none',4500)}
 function er(e){note('Ошибка: '+(e&&e.code||e));console.error(e)}
-function show(id){['au','pr'].forEach(i=>$(i).style.display=i==id?'flex':'none');const a=id=='app';$('app').style.display=a?'block':'none';$('nv').style.display=a?'flex':'none'}
+function show(id){['au','pr'].forEach(i=>$(i).style.display=i==id?'flex':'none');const a=id=='app';$('app').style.display=a?'block':'none';$('nv').style.display=a?'flex':'none';if(a)lgIntro()}
+function lgIntro(){try{if(sessionStorage.getItem('lgI'))return;sessionStorage.setItem('lgI','1')}catch(e){}if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;const hl=document.querySelector('header .logo');if(!hl||document.getElementById('lgi'))return;
+ const o=document.createElement('div');o.id='lgi';o.innerHTML='<div class="bg"></div><div class="bl"></div><div class="fl"></div><div class="lw">'+hl.outerHTML+'</div>';document.body.appendChild(o);hl.style.visibility='hidden';
+ let st=0;const fin=()=>{if(st==2)return;st=2;hl.style.visibility='';o.remove()},fly=()=>{if(st)return;st=1;const w=o.querySelector('.lw'),a=w.getBoundingClientRect(),b=hl.getBoundingClientRect();if(!b.width){fin();return}const k=b.width/a.width;w.style.transform='translate('+((b.left+b.width/2)-(a.left+a.width/2))+'px,'+((b.top+b.height/2)-(a.top+a.height/2))+'px) scale('+k+')';o.querySelector('.bg').style.opacity='0';setTimeout(fin,1000)};
+ o.onclick=()=>{st?fin():fly()};setTimeout(fly,1900);setTimeout(fin,4500)}
 const EM={'auth/invalid-credential':'Неверная почта или пароль','auth/invalid-email':'Некорректная почта','auth/email-already-in-use':'Эта почта уже зарегистрирована, нажми «Войти»','auth/weak-password':'Пароль: минимум 6 символов','auth/network-request-failed':'Нет сети','auth/operation-not-allowed':'Вход по почте не включён в Firebase','auth/unauthorized-domain':'Адрес сайта нужно добавить в Authorized domains в Firebase','auth/missing-password':'Введи пароль','auth/too-many-requests':'Слишком много попыток, подожди немного'};
 async function login(reg){$('ae').textContent='';const e=$('em').value.trim(),p=$('pw').value;try{reg?await createUserWithEmailAndPassword(auth,e,p):await signInWithEmailAndPassword(auth,e,p)}catch(x){$('ae').textContent=EM[x.code]||('Ошибка: '+x.code)}}
 async function logout(){await pres(false);stop();await signOut(auth)}
@@ -1026,7 +1040,7 @@ Object.assign(window,{cnUpload,cnUpX,cnPickV,cnDelV});
 
 Object.assign(window,{cnJoin,cnToggle,cnSkip,cnScrub,cnScrubEnd,cnStart,cnPick,cnReact,cnMsg,cnFs});
 
-const VER='2026-11-30o';
+const VER='2026-11-30p';
 async function chkVer(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==VER)$('up').style.display='flex'}catch(e){}}
 const doUpd=()=>{location.replace(location.pathname+'?u='+Date.now())};
 setTimeout(chkVer,3000);setInterval(chkVer,600000);
