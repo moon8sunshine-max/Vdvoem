@@ -335,9 +335,9 @@ nav button{font-size:10px;padding:8px 1px}.nvi{display:block;height:28px;line-he
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,updateDoc,onSnapshot,collection,addDoc,deleteDoc,arrayUnion,increment,query,orderBy,limitToLast,serverTimestamp,where}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,onSnapshot,collection,addDoc,deleteDoc,arrayUnion,increment,query,orderBy,limitToLast,serverTimestamp,where}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAguC_wHJoshrX4Xw-D6Cna41EWyl-NnsA",authDomain:"vdvoem-81bdb.firebaseapp.com",projectId:"vdvoem-81bdb",storageBucket:"vdvoem-81bdb.firebasestorage.app",messagingSenderId:"416373590787",appId:"1:416373590787:web:13934db3fd08a4113fb736"});
-const auth=getAuth(app),db=getFirestore(app);
+const auth=getAuth(app),db=(()=>{try{return initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){return getFirestore(app)}})();
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const diff=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
@@ -399,7 +399,7 @@ function lgIntro(){try{if(sessionStorage.getItem('lgI'))return;sessionStorage.se
 const EM={'auth/invalid-credential':'Неверная почта или пароль','auth/invalid-email':'Некорректная почта','auth/email-already-in-use':'Эта почта уже зарегистрирована, нажми «Войти»','auth/weak-password':'Пароль: минимум 6 символов','auth/network-request-failed':'Нет сети','auth/operation-not-allowed':'Вход по почте не включён в Firebase','auth/unauthorized-domain':'Адрес сайта нужно добавить в Authorized domains в Firebase','auth/missing-password':'Введи пароль','auth/too-many-requests':'Слишком много попыток, подожди немного'};
 async function login(reg){$('ae').textContent='';const e=$('em').value.trim(),p=$('pw').value;try{reg?await createUserWithEmailAndPassword(auth,e,p):await signInWithEmailAndPassword(auth,e,p)}catch(x){$('ae').textContent=EM[x.code]||('Ошибка: '+x.code)}}
 async function logout(){await pres(false);stop();await signOut(auth)}
-function stop(){unsubs.forEach(f=>f());unsubs=[];cnSubs=false;opsUn&&opsUn();opsUn=null;baseTs=0;opsMap.clear();opsReady=false;cycUn&&cycUn();cycUn=null;cycFor=null;P=null;pid=null;profs={};notes={};tasks=[];cy={};cyE={};moodsM={};fcache={};sdata={};stks=[];chatSig='';frsH='';pings=[];pgH='';qmH='';gal=[];objs=[];selO=-1;vwId=null;sceneLoaded=false}
+function stop(){unsubs.forEach(f=>f());unsubs=[];drawOn=false;chatUn&&chatUn();chatUn=null;chatN=100;cnSubs=false;opsUn&&opsUn();opsUn=null;baseTs=0;opsMap.clear();opsReady=false;cycUn&&cycUn();cycUn=null;cycFor=null;P=null;pid=null;profs={};notes={};tasks=[];cy={};cyE={};moodsM={};fcache={};sdata={};stks=[];chatSig='';frsH='';pings=[];pgH='';qmH='';gal=[];objs=[];selO=-1;vwId=null;sceneLoaded=false}
 onAuthStateChanged(auth,async u=>{U=u;stop();if(!u){show('au');return}if(!hasPin())lockUI('set1');
  try{const s=await getDoc(doc(db,'users',u.uid));if(s.exists()&&s.data().pairId)start(s.data().pairId);else show('pr')}catch(x){show('pr');$('pe').textContent='Не удалось загрузить данные: '+x.code}});
 const rc=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';crypto.getRandomValues(new Uint8Array(8)).forEach(v=>s+=a[v%a.length]);return s};
@@ -414,23 +414,26 @@ function start(id){pid=id;show('app');const pr=doc(db,'pairs',id),sub=n=>collect
  onSnapshot(sub('moods'),s=>{moods={};syms={};moodsM={};s.forEach(d=>{const x=d.data();(moods[x.date]=moods[x.date]||{})[x.uid]=x.i;(moodsM[x.date]=moodsM[x.date]||{})[x.uid]=Array.isArray(x.ms)?x.ms:(x.i!=null?[x.i]:[]);if(x.sy)(syms[x.date]=syms[x.date]||{})[x.uid]=x.sy});rn()},er),
  onSnapshot(sub('events'),s=>{evs=s.docs.map(d=>({id:d.id,...d.data()}));rn()},er),
  onSnapshot(sub('memories'),s=>{mems=s.docs.map(d=>({id:d.id,...d.data()}));rn()},er),
- onSnapshot(query(sub('chat'),orderBy('ts'),limitToLast(200)),s=>{chat=s.docs.map(d=>({id:d.id,...d.data()}));rn()},er),
- onSnapshot(doc(pr,'draw','main'),s=>{const d=s.exists()?s.data():{};if(d.by!=U.uid||!sceneLoaded){sceneLoaded=true;dg.kb=Math.round(((d.img||'').length+(d.fimg||'').length)/1024);const nb=(d.img||'')+'|'+(d.fimg||''),bch=nb!=baseSrc;baseSrc=nb;drawData=d.img||'';fillData=d.fimg||'';try{objs=JSON.parse(d.objs||'[]')}catch(e){objs=[]}if(!drawing&&!dragO){selO=-1;if(bch)loadFl();else redraw()}}},er),
- onSnapshot(doc(pr,'draw','base'),sn=>{const t=sn.exists()&&sn.data().v==2&&+sn.data().ts||0;if(t!==baseTs||!opsUn){baseTs=t;opsSub()}},er),
- onSnapshot(doc(pr,'draw','tpl'),sn=>{const d=sn.exists()?sn.data():{};tplMode=d.mode||'';curTplId=d.id||'';curTitle=d.title||'';if(d.img){const im=new Image();im.onload=()=>{tplImg=im;redraw()};im.src=d.img}else{tplImg=null;redraw()}},er),
- onSnapshot(doc(pr,'draw','cw'),sn=>{const d=sn.exists()?sn.data():{},mine=cwBy[U.uid],old=JSON.stringify(cwBy);cwBy={...d};if(mine&&d[U.uid]==null)cwBy[U.uid]=mine;if(JSON.stringify(cwBy)!=old&&[...opsMap.values()].some(o=>o.k=='f'&&!o.cw))loadFl()},er),
- onSnapshot(query(sub('colorbooks'),orderBy('ts')),sn=>{cbs=sn.docs.map(d=>({id:d.id,...d.data()}));glDraw()},er),
- onSnapshot(query(sub('colorwork'),orderBy('ts')),sn=>{cws=sn.docs.map(d=>({id:d.id,...d.data()}));glDraw();renderWrk()},er),
- onSnapshot(doc(pr,'cinema','room'),cnRoomSnap,er),
- onSnapshot(doc(pr,'draw','pal'),sn=>{ourCols=((sn.exists()&&sn.data().cols)||[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c));ourR()},er),
- onSnapshot(doc(pr,'draw','fav-'+U.uid),sn=>{favIds=(sn.exists()&&sn.data().ids)||[];glDraw()},er),
+  onSnapshot(doc(pr,'cinema','room'),cnRoomSnap,er),
  onSnapshot(query(sub('gallery'),orderBy('ts'),limitToLast(200)),s=>{gal=s.docs.map(d=>({id:d.id,...d.data()}));renderGal();if(vwId&&$('vw').style.display=='flex'){const g=gal.find(x=>x.id==vwId),a=document.activeElement;if(g&&!(a&&a.id=='cmi'))drawVw(g)}rn()},er),
  onSnapshot(sub('profiles'),s=>{profs={};s.forEach(d=>profs[d.id]=d.data());watchCycle();rn()},er),
  onSnapshot(sub('notes'),s=>{notes={};s.forEach(d=>{const x=d.data();notes[x.uid+'_'+x.date]=x.t});rn()},er),
  onSnapshot(sub('tasks'),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));rn()},er),
  onSnapshot(sub('stickers'),s=>{stks=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ts-a.ts);renderStk()},er),
  onSnapshot(query(sub('pings'),orderBy('ts'),limitToLast(10)),s=>{pings=s.docs.map(d=>({id:d.id,...d.data()}));rn()},er),
- onSnapshot(collection(db,'pairs',id,'cycle',U.uid,'days'),s=>{cy[U.uid]=new Set(s.docs.map(d=>d.id));cyE[U.uid]=new Set(s.docs.filter(d=>d.data().end).map(d=>d.id));rn()},er)];pres(true);chkMedia()}
+ onSnapshot(collection(db,'pairs',id,'cycle',U.uid,'days'),s=>{cy[U.uid]=new Set(s.docs.map(d=>d.id));cyE[U.uid]=new Set(s.docs.filter(d=>d.data().end).map(d=>d.id));rn()},er)];chatSub();pres(true);chkMedia();if($('t3').classList.contains('on'))drawSubs()}
+let chatN=100,chatUn=null,drawOn=false;
+function chatSub(){if(!pid)return;chatUn&&chatUn();chatUn=onSnapshot(query(collection(db,'pairs',pid,'chat'),orderBy('ts'),limitToLast(chatN)),s=>{chat=s.docs.map(d=>({id:d.id,...d.data()}));rn()},er)}
+function chatMore(){chatN+=200;chatSig='';chatSub()}
+function drawSubs(){if(drawOn||!pid)return;drawOn=true;const pr=doc(db,'pairs',pid),sub=n=>collection(pr,n);unsubs.push(
+ onSnapshot(doc(pr,'draw','main'),s=>{const d=s.exists()?s.data():{};if(d.by!=U.uid||!sceneLoaded){sceneLoaded=true;dg.kb=Math.round(((d.img||'').length+(d.fimg||'').length)/1024);const nb=(d.img||'')+'|'+(d.fimg||''),bch=nb!=baseSrc;baseSrc=nb;drawData=d.img||'';fillData=d.fimg||'';try{objs=JSON.parse(d.objs||'[]')}catch(e){objs=[]}if(!drawing&&!dragO){selO=-1;if(bch)loadFl();else redraw()}}},er),
+ onSnapshot(doc(pr,'draw','base'),sn=>{const t=sn.exists()&&sn.data().v==2&&+sn.data().ts||0;if(t!==baseTs||!opsUn){baseTs=t;opsSub()}},er),
+ onSnapshot(doc(pr,'draw','tpl'),sn=>{const d=sn.exists()?sn.data():{};tplMode=d.mode||'';curTplId=d.id||'';curTitle=d.title||'';if(d.img){const im=new Image();im.onload=()=>{tplImg=im;redraw()};im.src=d.img}else{tplImg=null;redraw()}},er),
+ onSnapshot(doc(pr,'draw','cw'),sn=>{const d=sn.exists()?sn.data():{},mine=cwBy[U.uid],old=JSON.stringify(cwBy);cwBy={...d};if(mine&&d[U.uid]==null)cwBy[U.uid]=mine;if(JSON.stringify(cwBy)!=old&&[...opsMap.values()].some(o=>o.k=='f'&&!o.cw))loadFl()},er),
+ onSnapshot(query(sub('colorbooks'),orderBy('ts')),sn=>{cbs=sn.docs.map(d=>({id:d.id,...d.data()}));glDraw()},er),
+ onSnapshot(query(sub('colorwork'),orderBy('ts')),sn=>{cws=sn.docs.map(d=>({id:d.id,...d.data()}));glDraw();renderWrk()},er),
+ onSnapshot(doc(pr,'draw','pal'),sn=>{ourCols=((sn.exists()&&sn.data().cols)||[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c));ourR()},er),
+ onSnapshot(doc(pr,'draw','fav-'+U.uid),sn=>{favIds=(sn.exists()&&sn.data().ids)||[];glDraw()},er))}
 const pref=()=>doc(db,'pairs',pid),pu=()=>P&&P.members.find(x=>x!=U.uid),nm=u=>(P&&P.names&&P.names[u])||'?',myP=()=>profs[U.uid]||{};
 function watchCycle(){if(!P||!pid)return;const o=pu(),sh=!!(o&&profs[o]&&profs[o].shareCycle===true);
  if(sh&&cycFor!=o){cycFor=o;cycUn=onSnapshot(collection(db,'pairs',pid,'cycle',o,'days'),s=>{cy[o]=new Set(s.docs.map(d=>d.id));cyE[o]=new Set(s.docs.filter(d=>d.data().end).map(d=>d.id));rn()},()=>{cy[o]=null})}
@@ -495,7 +498,7 @@ function msgHtml(x){const me=x.by==U.uid,rx=Object.values(x.rx||{}).filter(Boole
  const body=x.st?'<div class="sm">'+stkTag(x.st)+'</div>':x.vo?'<div class="msg vo"><button class="pl" onclick="event.stopPropagation();playVo(\''+x.vo+'\',this)">▶</button><span class="wv"></span><small>'+Math.floor((x.dur||0)/60)+':'+String((x.dur||0)%60).padStart(2,'0')+'</small></div>':'<div class="msg">'+esc(x.t||'')+'</div>';
  return '<div class="mrow'+(me?'':' o')+'" onclick="msgMenu(\''+x.id+'\')">'+body+(rx.length?'<div class="rxs">'+Object.keys(cnt).map(e=>e+(cnt[e]>1?cnt[e]:'')).join(' ')+'</div>':'')+'<small class="mt">'+hhmm(tms(x.ts))+(x.ed?' · изм.':'')+'</small></div>'}
 function renderChat(force){const sg=chat.map(x=>x.id+(x.t||'').length+(x.ed||'')+JSON.stringify(x.rx||{})).join(',')+'|'+Object.keys(sdata).filter(k=>sdata[k].url||sdata[k].gone).length;if(sg===chatSig&&!force)return;const first=chatSig==='';chatSig=sg;
- const el=$('ch'),atEnd=first||el.scrollTop+el.clientHeight>=el.scrollHeight-80;el.innerHTML=chat.map(msgHtml).join('');if(atEnd||force)el.scrollTop=el.scrollHeight}
+ const el=$('ch'),atEnd=first||el.scrollTop+el.clientHeight>=el.scrollHeight-80;el.innerHTML=(chat.length>=chatN?'<div style="text-align:center;margin:4px 0 8px"><button class="s" onclick="chatMore()">⬆ Показать ранние сообщения</button></div>':'')+chat.map(msgHtml).join('');if(atEnd||force)el.scrollTop=el.scrollHeight}
 function msgMenu(id){const x=chat.find(c=>c.id==id);if(!x)return;rxId=id;const me=x.by==U.uid,mine=(x.rx||{})[U.uid];
  $('mmc').innerHTML='<div class="rxr">'+RX.map(e=>'<button class="'+(mine===e?'':'s')+'" onclick="reactMsg(\''+e+'\')">'+e+'</button>').join('')+'</div>'+(me&&x.t?'<button class="s" style="width:100%;margin-top:10px" onclick="editMsg()">✏️ Исправить</button>':'')+(me?'<button class="s" style="width:100%;margin-top:8px;color:#ff8a9a" onclick="delMsg()">🗑 Удалить</button>':'')+'<button class="s" style="width:100%;margin-top:8px" onclick="closeMm()">Закрыть</button>';$('mm').style.display='flex'}
 const closeMm=()=>$('mm').style.display='none';
@@ -708,7 +711,7 @@ function openPartner(){if(!pu()){note('Половинка ещё не подкл
 const closePm=()=>$('pm').style.display='none';
 const togSet=()=>{const t=$('t4');t.classList.toggle('ed');$('edl').textContent=t.classList.contains('ed')?'Готово':'Редактировать'};
 function setTh(k){try{localStorage.setItem('vdvoem_th',k)}catch(e){}document.documentElement.dataset.th=k;rn()}
-const go=n=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id=='t'+n));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',+x.dataset.t==n));scrollTo(0,0);if(n==5)cnOpen();if(n==3)albSeg(albMode);if(n==0&&P)renderPings();if(n==1)setTimeout(()=>{const e=$('ch');e.scrollTop=e.scrollHeight},30);showTl()};
+const go=n=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id=='t'+n));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',+x.dataset.t==n));scrollTo(0,0);if(n==5)cnOpen();if(n==3){drawSubs();albSeg(albMode)}if(n==0&&P)renderPings();if(n==1)setTimeout(()=>{const e=$('ch');e.scrollTop=e.scrollHeight},30);showTl()};
 function addC(){const n=$('cn').value.trim(),d=$('cd').value;if(!n||!d)return;addDoc(collection(pref(),'events'),{n,d}).catch(er);$('cn').value=''}
 function addM(){const t=$('mt').value.trim();if(!t)return;addDoc(collection(pref(),'memories'),{t,d:$('md').value||today,by:U.uid}).catch(er);$('mt').value=''}
 const del=(c,id)=>deleteDoc(doc(db,'pairs',pid,c,id)).catch(er);
@@ -753,7 +756,7 @@ function memEd(id){const m=mems.find(x=>x.id==id);if(!m)return;const t=prompt('�
 function memDel(id){if(!confirm('Удалить это воспоминание? Фото останутся в альбоме.'))return;deleteDoc(doc(db,'pairs',pid,'memories',id)).catch(er)}
 async function wFrame(n){try{note('Ставлю рамку… ❄️');const r=await fetch('frames/winter/'+n+'.webp');if(!r.ok)throw new Error('файл рамки не найден');const b=await r.blob();await onFrame({files:[new File([b],n+'.webp',{type:'image/webp'})],value:''})}catch(e){mediaErr(e)}}
 const setFc=f=>{(profs[U.uid]=profs[U.uid]||{}).fc=f;setProf({fc:f});rn();if($('t2')&&$('t2').classList.contains('on'))renderHist()};
-Object.assign(window,{wFrame,setFc,profSeg,artSave,memUp,memTog,memPick,memSave,memEd,memDel});
+Object.assign(window,{chatMore,wFrame,setFc,profSeg,artSave,memUp,memTog,memPick,memSave,memEd,memDel});
 
 async function photoUrl(id){if(photoCache[id])return photoCache[id];const g=gal.find(x=>x.id==id);if(g&&g.r2)return photoCache[id]=await r2get(g.r2);const sn=await getDoc(doc(db,'pairs',pid,'photos',id));if(!sn.exists())return'';return photoCache[id]=dataToBlobUrl(sn.data().data)}
 function fitImg(file,max,q){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);const sc=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok({d:c.toDataURL('image/jpeg',q),w:c.width,h:c.height})};im.onerror=()=>no('img');im.src=u})}
@@ -841,7 +844,7 @@ function mskT(){mskOn=!mskOn;lsSet('vd_msk',mskOn?'1':'');mskUI();ctxKey='';ctxU
 function mkMask(m,h){if(!h.c||h.c.width!=fl.width||h.c.height!=fl.height){h.c=document.createElement('canvas');h.c.width=fl.width;h.c.height=fl.height;h.k=''}const r=m.r,key=r.length+':'+r[0]+':'+r[1]+':'+r[r.length-1]+':'+m.cw+':'+CW;if(h.k===key)return h.c;h.k=key;const x=h.c.getContext('2d'),q=fl.width/CW,sc=CW/(m.cw||CW)/(m.q||1),p=new Path2D();for(let i=0;i<r.length;i+=3)p.rect(r[i+1]*sc,r[i]*sc,r[i+2]*sc,sc+.35);x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,h.c.width,h.c.height);x.setTransform(q,0,0,q,0,0);x.fillStyle='#000';x.fill(p);return h.c}
 function maskAt(p){const W=CW,H=CH,b=document.createElement('canvas');b.width=W;b.height=H;const bx=b.getContext('2d');if(tplImg&&tplMode=='lines')bx.drawImage(tplImg,0,0,W,H);else bx.drawImage(fl,0,0,W,H);drawObjs(bx);const x=Math.max(0,Math.min(W-1,Math.floor(p[0]))),y=Math.max(0,Math.min(H-1,Math.floor(p[1]))),r=fillClose(bx.getImageData(0,0,W,H).data,W,H,x,y,+$('ft').value,48);if(!r||r.n>W*H*.92)return null;const runs=[];for(let yy=0;yy<H;yy++){let x0=-1;for(let xx=0;xx<=W;xx++){const on=xx<W&&r.m[yy*W+xx];if(on&&x0<0)x0=xx;else if(!on&&x0>=0){runs.push(yy,x0,xx-x0);x0=-1}}}return runs.length>45000?null:{q:1,cw:CW,r:runs}}
 function lvT(k){lvS[k]=!lvS[k];document.querySelectorAll('#lvr button').forEach(b=>b.classList.toggle('on',!!lvS[b.dataset.k]));redraw()}
-let baseTs=0,opsUn=null,baseBad=false,cmpBusy=false,cmpT=null;const r2u={},CMPN=500,KEEP=150;
+let baseTs=0,opsUn=null,baseBad=false,cmpBusy=false,cmpT=null;const r2u={},CMPN=200,KEEP=60;
 function opsSub(){if(!pid)return;if(opsUn)opsUn();opsMap.clear();opsReady=false;const c=collection(db,'pairs',pid,'drawops');opsUn=onSnapshot(baseTs&&!baseBad?query(c,where('ts','>=',baseTs),orderBy('ts')):query(c,orderBy('ts')),opsSnap,er)}
 const ldI=src=>new Promise(ok=>{if(!src)return ok(null);const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src});
 const cvBlob=c=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no('blob'),'image/png'));
@@ -1042,7 +1045,7 @@ Object.assign(window,{cnUpload,cnUpX,cnPickV,cnDelV});
 
 Object.assign(window,{cnJoin,cnToggle,cnSkip,cnScrub,cnScrubEnd,cnStart,cnPick,cnReact,cnMsg,cnFs});
 
-const VER='2026-11-30q';
+const VER='2026-11-30r';
 async function chkVer(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==VER)$('up').style.display='flex'}catch(e){}}
 const doUpd=()=>{location.replace(location.pathname+'?u='+Date.now())};
 setTimeout(chkVer,3000);setInterval(chkVer,600000);
