@@ -20,6 +20,7 @@ main{max-width:480px;margin:0 auto;padding:14px 16px;position:relative}
 .logo::before,.logo::after{content:attr(data-t);position:absolute;left:0;top:0;pointer-events:none}
 .logo::before{z-index:-1;color:#ffc2e6;filter:blur(9px);opacity:.35;animation:lgGl 4s ease-in-out infinite;will-change:opacity}
 .logo::after{background:linear-gradient(105deg,transparent 42%,#ffffffcc 48%,#fff 50%,#ffffffcc 52%,transparent 58%) no-repeat;background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lgSw 6s ease-in-out infinite}
+.wfr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}.wfr button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;min-width:0}.wfr img{width:100%;max-width:72px;aspect-ratio:1}.wfr small{font-size:10px;line-height:1.1}
 .logo .ls{position:absolute;font-style:normal;color:#fff;font-size:11px;line-height:1;text-shadow:0 0 5px #fff,0 0 12px #ffb3dc;animation:tw 3.2s ease-in-out infinite;pointer-events:none}.logo .s1{left:29%;top:-3px}.logo .s2{right:-6px;top:22%;font-size:9px;animation-delay:1.1s}.logo .s3{left:57%;bottom:4px;font-size:8px;animation-delay:2s}
 @keyframes lgIr{to{background-position:100% 0}}@keyframes lgGl{0%,100%{opacity:.25}50%{opacity:.6}}@keyframes lgSw{0%{background-position:100% 0}40%,100%{background-position:0% 0}}
 #lgi{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden}#lgi .bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#3b1f5e 0%,#1c1030 55%,#0c0716 100%);transition:opacity .8s ease}
@@ -304,7 +305,7 @@ nav button{font-size:10px;padding:8px 1px}.nvi{display:block;height:28px;line-he
 <div class="mu">Как ты зовёшь свою половинку</div><input id="nk" maxlength="30" placeholder="Моя любимая, моя жонушка, моя сеньорита…" onchange="setProf({nick:this.value.trim()})"><div class="mu" style="margin-top:12px">Мои личики в календаре</div><div class="chips" id="fcp"></div></div></div>
 <div class="c ed-only"><h3>Рамки</h3><div class="frs" id="frs"></div>
 <button class="s" onclick="pickFrameFile()">＋ Своя рамка (PNG, GIF, WebP)</button><input type="file" id="ff" accept="image/png,image/gif,image/webp" style="display:none" onchange="onFrame(this)">
-<button class="s" onclick="freOpen()" style="margin-left:6px">✏️ Подогнать рамку</button><input type="range" id="fs" min="60" max="150" value="100" style="display:none">
+<button class="s" onclick="freOpen()" style="margin-left:6px">✏️ Подогнать рамку</button><input type="range" id="fs" min="60" max="150" value="100" style="display:none"><div class="slh" style="margin-top:12px"><span>❄️ Зимние и новогодние</span></div><div class="wfr"><button class="s" onclick="wFrame('winter_garland')"><img src="frames/winter/winter_garland_t.webp" alt="" loading="lazy"><small>Гирлянда</small></button><button class="s" onclick="wFrame('winter_snowfall')"><img src="frames/winter/winter_snowfall_t.webp" alt="" loading="lazy"><small>Снегопад</small></button><button class="s" onclick="wFrame('newyear_balls')"><img src="frames/winter/newyear_balls_t.webp" alt="" loading="lazy"><small>Шарики</small></button><button class="s" onclick="wFrame('cosmic_winter')"><img src="frames/winter/cosmic_winter_t.webp" alt="" loading="lazy"><small>Звёздная зима</small></button></div>
 <div class="slh" style="margin-top:12px"><span>Мои шаблоны рамок</span><button class="x" id="ftpe" onclick="ftpEdT()">Править</button></div><div class="ftg" id="ftpm"></div><button class="s" style="margin-top:6px" onclick="ftpSaveCur()">💾 Сохранить текущую рамку как шаблон</button>
 <div class="slh" style="margin-top:12px"><span>Шаблоны половинки</span></div><div class="ftg" id="ftpo"></div>
 <div class="mu" style="margin-top:8px">Гифка в рамке играет постоянно. Файл до 20 МБ, без сжатия. Новая рамка сама подгоняется под аву и сохраняется в шаблоны.</div></div>
@@ -750,8 +751,9 @@ function memPick(){const L=gal.slice().sort((a,b)=>b.ts-a.ts).slice(0,150);$('mm
 function memSave(){const t=$('mmt').value.trim();if(!t){note('Напиши, что случилось');return}addDoc(collection(pref(),'memories'),{t,d:$('mmd').value||today,by:U.uid,ph:memPend.slice()}).then(()=>note('Воспоминание сохранено 💞')).catch(er);$('mmt').value='';memPend=[];memPR()}
 function memEd(id){const m=mems.find(x=>x.id==id);if(!m)return;const t=prompt('Изменить воспоминание',m.t||'');if(t===null||!t.trim())return;updateDoc(doc(db,'pairs',pid,'memories',id),{t:t.trim().slice(0,500)}).catch(er)}
 function memDel(id){if(!confirm('Удалить это воспоминание? Фото останутся в альбоме.'))return;deleteDoc(doc(db,'pairs',pid,'memories',id)).catch(er)}
+async function wFrame(n){try{note('Ставлю рамку… ❄️');const r=await fetch('frames/winter/'+n+'.webp');if(!r.ok)throw new Error('файл рамки не найден');const b=await r.blob();await onFrame({files:[new File([b],n+'.webp',{type:'image/webp'})],value:''})}catch(e){mediaErr(e)}}
 const setFc=f=>{(profs[U.uid]=profs[U.uid]||{}).fc=f;setProf({fc:f});rn();if($('t2')&&$('t2').classList.contains('on'))renderHist()};
-Object.assign(window,{setFc,profSeg,artSave,memUp,memTog,memPick,memSave,memEd,memDel});
+Object.assign(window,{wFrame,setFc,profSeg,artSave,memUp,memTog,memPick,memSave,memEd,memDel});
 
 async function photoUrl(id){if(photoCache[id])return photoCache[id];const g=gal.find(x=>x.id==id);if(g&&g.r2)return photoCache[id]=await r2get(g.r2);const sn=await getDoc(doc(db,'pairs',pid,'photos',id));if(!sn.exists())return'';return photoCache[id]=dataToBlobUrl(sn.data().data)}
 function fitImg(file,max,q){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);const sc=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok({d:c.toDataURL('image/jpeg',q),w:c.width,h:c.height})};im.onerror=()=>no('img');im.src=u})}
@@ -1040,7 +1042,7 @@ Object.assign(window,{cnUpload,cnUpX,cnPickV,cnDelV});
 
 Object.assign(window,{cnJoin,cnToggle,cnSkip,cnScrub,cnScrubEnd,cnStart,cnPick,cnReact,cnMsg,cnFs});
 
-const VER='2026-11-30p';
+const VER='2026-11-30q';
 async function chkVer(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==VER)$('up').style.display='flex'}catch(e){}}
 const doUpd=()=>{location.replace(location.pathname+'?u='+Date.now())};
 setTimeout(chkVer,3000);setInterval(chkVer,600000);
