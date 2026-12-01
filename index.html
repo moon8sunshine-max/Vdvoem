@@ -415,7 +415,7 @@ document.documentElement.dataset.th=getTh();
 function note(t){const b=$('er');b.textContent=t;b.style.display='block';clearTimeout(note.t);note.t=setTimeout(()=>b.style.display='none',4500)}
 function er(e){note('Ошибка: '+(e&&e.code||e));console.error(e)}
 function show(id){['au','pr'].forEach(i=>$(i).style.display=i==id?'flex':'none');const a=id=='app';$('app').style.display=a?'block':'none';$('nv').style.display=a?'flex':'none';if(a)lgIntro()}
-function thrFit(){const sv=document.querySelector('.pair>.thr'),ps=document.querySelectorAll('.pair .pc');if(!sv||ps.length<2)return;const l=sv.parentNode.getBoundingClientRect(),a=ps[0].getBoundingClientRect(),b=ps[1].getBoundingClientRect();if(!l.width||!a.width)return;const r=39,x1=a.left+a.width/2+r-2,x2=b.left+b.width/2-r+2;sv.style.left=(x1-l.left)+'px';{const w=ps[0].querySelector('.avw').getBoundingClientRect(),aw=ps[0].getBoundingClientRect();sv.style.top=(aw.top-l.top+ (w.height?39:39) -28)+'px'}sv.style.width=Math.max(20,x2-x1)+'px';sv.style.right='auto'}
+function thrFit(){const sv=document.querySelector('.pair>.thr'),ps=document.querySelectorAll('.pair .pc');if(!sv||ps.length<2)return;const l=sv.parentNode.getBoundingClientRect(),a=ps[0].getBoundingClientRect(),b=ps[1].getBoundingClientRect();if(!l.width||!a.width)return;const aw0=ps[0].querySelector('.avw'),r=(aw0&&aw0.offsetWidth||78)/2,x1=a.left+a.width/2+r*.35,x2=b.left+b.width/2-r*.35;sv.style.left=(x1-l.left)+'px';{const w=ps[0].querySelector('.avw').getBoundingClientRect(),aw=ps[0].getBoundingClientRect();sv.style.top=(aw.top-l.top+r-28)+'px'}sv.style.width=Math.max(20,x2-x1)+'px';sv.style.right='auto'}
 addEventListener('resize',thrFit);
 let lgDone=false,lgWait=false;function lgIntro(){if($('lk').style.display=='flex'){lgWait=true;return}if(lgDone)return;lgDone=true;lgWait=false;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;const hl=document.querySelector('header .logo');if(!hl||document.getElementById('lgi'))return;
  const o=document.createElement('div');o.id='lgi';o.innerHTML='<div class="bg"></div><div class="bl"></div><div class="fl"></div><div class="lw">'+hl.outerHTML+'</div>';document.body.appendChild(o);hl.style.visibility='hidden';const t0=$('t0'),hi=t0&&t0.classList.contains('on');thrFit();if(hi){t0.classList.remove('intro');void t0.offsetWidth;t0.classList.add('intro');setTimeout(()=>t0.classList.remove('intro'),6200)}
@@ -1070,7 +1070,7 @@ Object.assign(window,{cnUpload,cnUpX,cnPickV,cnDelV});
 
 Object.assign(window,{cnJoin,cnToggle,cnSkip,cnScrub,cnScrubEnd,cnStart,cnPick,cnReact,cnMsg,cnFs});
 
-const VER='2026-12-01b';
+const VER='2026-12-01c';
 async function chkVer(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==VER)$('up').style.display='flex'}catch(e){}}
 const doUpd=()=>{location.replace(location.pathname+'?u='+Date.now())};
 setTimeout(chkVer,3000);setInterval(chkVer,600000);
