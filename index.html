@@ -29,9 +29,10 @@ main{max-width:480px;margin:0 auto;padding:14px 16px;position:relative}
 #t0.intro h1,#t0.intro .crystal-signature{animation:inF .8s 1.9s both}
 #t0.intro .pair .pc:first-of-type .avw>*{animation:inAv .9s 2.0s cubic-bezier(.2,.8,.2,1.2) both}
 #t0.intro .pair .pc:last-child .avw>*{animation:inAv .9s 2.25s cubic-bezier(.2,.8,.2,1.2) both}
+#t0.intro .pair .avw>.fimg{animation-name:inFr}@keyframes inFr{0%{opacity:0;scale:.6}100%{opacity:1;scale:1}}
 #t0.intro .pair .avw::after{content:'';position:absolute;inset:-8px;border-radius:50%;box-shadow:0 0 0 2px #ffd6ee,0 0 28px 8px #ff9fd2;opacity:0;animation:inRing 1.2s 2.3s ease-out both;pointer-events:none}
 #t0.intro .pname,#t0.intro .pst{animation:inF .7s 2.6s both}
-#t0.intro .thr .th{stroke-dasharray:100;animation:thD 1.1s calc(2.7s + var(--d)) ease-out both}#t0.intro .thr .tg{animation:inG .6s 3.6s both}@keyframes inG{from{opacity:0}to{opacity:.14}}
+#t0.intro .thr .thl{animation:inO .9s 2.9s both}#t0.intro .thr .tg{animation:inG .6s 3.6s both}@keyframes inG{from{opacity:0}to{opacity:.14}}
 #t0.intro .thr .hh{animation:inO .6s 4.0s both}@keyframes inO{from{opacity:0}to{opacity:1}}
 #t0.intro .hwrap{animation:inH 1.1s 3.5s cubic-bezier(.2,.8,.25,1.15) both}
 #t0.intro .hwrap::before{content:'';position:absolute;left:50%;top:45%;width:240px;height:240px;margin:-120px;border-radius:50%;background:radial-gradient(circle,#ffd6ee88,#c49cff33 45%,transparent 70%);opacity:0;animation:inBl 1.6s 3.6s ease-out both;pointer-events:none}
@@ -471,7 +472,7 @@ const isOn=p=>!!(p&&p.online&&Date.now()-(p.lastSeen||0)<150000);
 function lastSeenText(p){if(isOn(p))return'в сети';if(!p||!p.lastSeen)return'не в сети';const d=new Date(p.lastSeen),t=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),k=iso(d);return'был'+((p&&p.g)=='m'?'':'а')+' в сети '+(k==today?'сегодня в '+t:k==addDays(today,-1)?'вчера в '+t:d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+' в '+t)}
 function paintSt(el,u){if(!el)return;const on=!!u&&isOn(profs[u]);el.innerHTML='<i class="dot'+(on?'':' off')+'"></i><span>'+(u?(on?'в сети':'не в сети'):'ждём…')+'</span>'}
 const avUrl=u=>{const a=(profs[u]||{}).avatar;return a&&/^data:image\/(?:jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(a)?'url('+a+')':''};
-function frameOf(u){const p=profs[u]||{};if(p.frame!='custom'||!pid)return'';let c=fcache[u];if(!c||c.rev!==p.frameRev){const old=c&&c.url||'';c=fcache[u]={rev:p.frameRev,url:old};const fk='vdvoem_fr_'+pid+'_'+u;getDoc(doc(db,'pairs',pid,'frames',u)).then(async s=>{if(fcache[u]!==c)return;let url='';if(s.exists()){const d=s.data();if(d.r2){try{localStorage.setItem(fk,d.r2)}catch(e){}url=await r2get(d.r2)}else{let data=d.data;if(d.n>1){const ps=await Promise.all(Array.from({length:d.n-1},(_,i)=>getDoc(doc(db,'pairs',pid,'fparts',u+'_'+(i+1)))));data+=ps.map(q=>q.exists()?q.data().d:'').join('')}url=dataToBlobUrl(data)}}if(fcache[u]!==c)return;c.url=url;rn()}).catch(async()=>{try{const n=localStorage.getItem(fk);if(n&&fcache[u]===c&&!c.url){c.url=await r2get(n);rn()}}catch(e){}})}return c.url}
+function frameOf(u){const p=profs[u]||{};if(p.frame!='custom'||!pid)return'';let c=fcache[u];if(!c||c.rev!==p.frameRev){const old=c&&c.url||'';c=fcache[u]={rev:p.frameRev,url:old};const fk='vdvoem_fr_'+pid+'_'+u;try{const n0=localStorage.getItem(fk);if(n0&&!c.url){c.n=n0;r2get(n0).then(x=>{if(fcache[u]===c&&!c.url){c.url=x;rn()}}).catch(()=>{})}}catch(e){}getDoc(doc(db,'pairs',pid,'frames',u)).then(async s=>{if(fcache[u]!==c)return;let url='';if(s.exists()){const d=s.data();if(d.r2){try{localStorage.setItem(fk,d.r2)}catch(e){}if(c.n===d.r2&&c.url)return;url=await r2get(d.r2)}else{let data=d.data;if(d.n>1){const ps=await Promise.all(Array.from({length:d.n-1},(_,i)=>getDoc(doc(db,'pairs',pid,'fparts',u+'_'+(i+1)))));data+=ps.map(q=>q.exists()?q.data().d:'').join('')}url=dataToBlobUrl(data)}}if(fcache[u]!==c)return;c.url=url;rn()}).catch(async()=>{try{const n=localStorage.getItem(fk);if(n&&fcache[u]===c&&!c.url){c.url=await r2get(n);rn()}}catch(e){}})}return c.url}
 function paintAv(el,dot,u){const p=u?profs[u]||{}:{},u2=avUrl(u),w=el.parentNode;el.dataset.f=p.frame||'n';el.style.backgroundImage=u2;{const g=u&&p.avG&&(p.avG.n||p.avG.k)?p.avG:null,gu=g?avgUrl(g):'';let gw=el.querySelector('.avgw');if(gu){[...el.childNodes].forEach(n=>{if(n.nodeType==3)n.remove()});if(!gw){gw=document.createElement('span');gw.className='avgw';gw.innerHTML='<img alt="">';el.appendChild(gw)}const im=gw.firstChild;if(im.dataset.u!==gu){im.dataset.u=gu;im.src=gu}im.style.transform=avTf(g)}else{if(gw)gw.remove();el.textContent=u2?'':((u?nm(u):'?')[0]||'?').toUpperCase()}}if(dot)dot.className='dot'+(isOn(p)?'':' off');
  const fu=u?frameOf(u):'';let fi=w.querySelector('.fimg');
  if(fu){if(!fi){fi=document.createElement('img');fi.className='fimg';fi.alt='';w.appendChild(fi)}if(fi.dataset.u!==fu){fi.dataset.u=fu;fi.src=fu}const g=frGeom(p);fi.style.width=g.w+'%';fi.style.height=g.h+'%';fi.style.left=g.l+'%';fi.style.top=g.t+'%';fi.style.objectFit=g.fill?'fill':'contain';fi.style.mixBlendMode=g.bl?'screen':'normal';fi.style.transform=g.r?'rotate('+g.r+'deg)':'';fi.style.display='block'}else if(fi)fi.style.display='none'}
@@ -1070,7 +1071,7 @@ Object.assign(window,{cnUpload,cnUpX,cnPickV,cnDelV});
 
 Object.assign(window,{cnJoin,cnToggle,cnSkip,cnScrub,cnScrubEnd,cnStart,cnPick,cnReact,cnMsg,cnFs});
 
-const VER='2026-12-01e';
+const VER='2026-12-01f';
 async function chkVer(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==VER)$('up').style.display='flex'}catch(e){}}
 const doUpd=()=>{location.replace(location.pathname+'?u='+Date.now())};
 setTimeout(chkVer,3000);setInterval(chkVer,600000);
