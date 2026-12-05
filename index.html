@@ -621,9 +621,9 @@ async function unzip(f){const b=new Uint8Array(await f.arrayBuffer()),v=new Data
   const ext=(name.split('.').pop()||'').toLowerCase(),mt=MIMEX[ext];if(!mt||name.endsWith('/')||/(^|\/)__MACOSX\//.test(name))continue;const ds=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),raw=b.subarray(ds,ds+cs);let data;
   if(m==0)data=raw;else if(m==8&&window.DecompressionStream){data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}else continue;out.push({name,file:new File([data],name.split('/').pop(),{type:mt})})}
  return out.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).map(x=>x.file)}
-async function addStk(inp){let fs=[],zn='';for(const f of Array.from(inp.files)){if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){try{note('Распаковываю архив…');fs=fs.concat(await unzip(f));zn=zn||f.name.replace(/\.zip$/i,'').replace(/[-_]+/g,' ').trim()}catch(e){note('Не удалось открыть архив: '+(e.message||e))}}else fs.push(f)}inp.value='';let ok=0,tot=fs.length;const pk=($('spk').value.trim()||zn||(curPack!=STAR&&curPack!='😊'&&curPack!='Все'?curPack:'Мои')).slice(0,24);for(const f of fs){try{const r=doc(collection(db,'pairs',pid,'stickers'));let r2n=null;
+async function addStk(inp){let fs=[],zn='';for(const f of Array.from(inp.files)){if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){try{note('Распаковываю архив…');const zp=f.name.replace(/\.zip$/i,'').replace(/[-_]+/g,' ').trim().slice(0,24);(await unzip(f)).forEach(x=>{x._pk=zp;fs.push(x)});zn=zn||zp}catch(e){note('Не удалось открыть архив: '+(e.message||e))}}else fs.push(f)}inp.value='';let ok=0,tot=fs.length;const pk0=($('spk').value.trim()||(curPack!=STAR&&curPack!='😊'&&curPack!='Все'?curPack:'Мои')).slice(0,24);const typed=$('spk').value.trim();for(const f of fs){const pk=((f._pk&&!typed)?f._pk:pk0);try{const r=doc(collection(db,'pairs',pid,'stickers'));let r2n=null;
  if(r2ok!==false&&f.size<=8*1024*1024&&/^(image\/(gif|png|webp|jpeg)|video\/(webm|mp4))$/.test(f.type)){try{r2n=await r2put(f,extOf(f))}catch(e){r2warn(e)}}
- if(tot>3&&ok%5==0)note('Добавляю стикеры: '+ok+' / '+tot);const th=await thumbOf(f);if(r2n)await setDoc(r,{by:U.uid,ts:Date.now(),mime:f.type,thumb:th,pack:pk,r2:r2n});else{const m=await prepMedia(f,512);await setDoc(doc(db,'pairs',pid,'stickerdata',r.id),{data:m.data,mime:m.mime});await setDoc(r,{by:U.uid,ts:Date.now(),mime:m.mime,thumb:th,pack:pk})}ok++}catch(e){mediaErr(e)}}if(ok){note('Добавлено: '+ok+' (набор «'+pk+'»)');curPack=pk;renderStk()}}
+ if(tot>3&&ok%5==0)note('Добавляю стикеры: '+ok+' / '+tot);const th=await thumbOf(f);if(r2n)await setDoc(r,{by:U.uid,ts:Date.now(),mime:f.type,thumb:th,pack:pk,r2:r2n});else{const m=await prepMedia(f,512);await setDoc(doc(db,'pairs',pid,'stickerdata',r.id),{data:m.data,mime:m.mime});await setDoc(r,{by:U.uid,ts:Date.now(),mime:m.mime,thumb:th,pack:pk})}ok++}catch(e){mediaErr(e)}}if(ok){const ps=[...new Set(fs.map(f=>(f._pk&&!typed)?f._pk:pk0))];note('Добавлено: '+ok+' → '+ps.map(x=>'«'+x+'»').join(', '));curPack=ps[ps.length-1];renderStk()}}
 const pickFrameFile=()=>$('ff').click();
 function frGeom(p){const m=(p.fm||100)/100,f=p.fr,r=+p.frr||0;if(f&&f.w)return{w:f.w*m,h:f.h*m,l:50-(50-f.l)*m,t:50-(50-f.t)*m,fill:f.c?0:1,bl:f.bl,r};const z=p.fs||128;return{w:z,h:z,l:-(z-100)/2,t:-(z-100)/2,fill:0,bl:0,r}}
 const frStyle=p=>{const g=frGeom(p);return 'width:'+g.w+'%;height:'+g.h+'%;left:'+g.l+'%;top:'+g.t+'%;object-fit:'+(g.fill?'fill':'contain')+(g.bl?';mix-blend-mode:screen':'')+(g.r?';transform:rotate('+g.r+'deg)':'')};
@@ -1148,7 +1148,7 @@ Object.assign(window,{cnUpload,cnUpX,cnPickV,cnDelV});
 
 Object.assign(window,{cnJoin,cnToggle,cnSkip,cnScrub,cnScrubEnd,cnStart,cnPick,cnReact,cnMsg,cnFs});
 
-const VER='2026-12-05d';
+const VER='2026-12-05e';
 async function chkVer(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==VER)$('up').style.display='flex'}catch(e){}}
 const doUpd=()=>{location.replace(location.pathname+'?u='+Date.now())};
 setTimeout(chkVer,3000);setInterval(chkVer,600000);
