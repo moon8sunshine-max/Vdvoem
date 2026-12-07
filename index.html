@@ -1100,8 +1100,6 @@ function snowT(on){document.documentElement.classList.toggle('nosnow',!on);try{l
 /* стеклянные сердечки на нитях: сохраняем форму при растянутом viewBox */
 function thFit(){const v=document.querySelector('.thr');if(!v)return;const r=v.getBoundingClientRect();if(!r.width)return;const px=19,wu=px/(r.width/100),hu=px/(r.height/40);document.querySelectorAll('.thr .hgm').forEach(e=>{e.setAttribute('width',wu.toFixed(2));e.setAttribute('height',hu.toFixed(2));e.setAttribute('x',(-wu/2).toFixed(2));e.setAttribute('y',(-hu/2).toFixed(2))})}
 addEventListener('resize',thFit);setTimeout(thFit,50);setTimeout(thFit,1200);
-function navVV(){const n=$('nv'),vv=window.visualViewport;if(!n||!vv)return;const gap=innerHeight-(vv.height+vv.offsetTop),off=(gap>1&&gap<120&&vv.scale<1.02)?Math.round(gap):0,t=off?'translateY('+(-off)+'px)':'';if(n.style.transform!=t){n.style.transform=t;try{muMini()}catch(e){}}}
-if(window.visualViewport){visualViewport.addEventListener('resize',navVV);visualViewport.addEventListener('scroll',navVV)}addEventListener('scroll',navVV,{passive:true});
 function sbsT(){const e=document.getElementById('sbs'),o=!e.classList.contains('open');e.classList.toggle('open',o);try{localStorage.setItem('vd_sbs',o?'1':'0')}catch(_){}}
 try{if(localStorage.getItem('vd_sbs')=='1')document.getElementById('sbs').classList.add('open')}catch(_){}
 function sceneT(on){document.documentElement.classList.toggle('scn',on);try{localStorage.setItem('vd_scene',on?'1':'0')}catch(e){}note(on?'🏰 Зимний фон включён':'Обычный фон')}
@@ -1300,7 +1298,7 @@ Object.assign(window,{cnUpload,cnUpX,cnPickV,cnDelV});
 
 Object.assign(window,{cnJoin,cnToggle,cnSkip,cnScrub,cnScrubEnd,cnStart,cnPick,cnReact,cnMsg,cnFs});
 
-const VER='2026-12-08c';
+const VER='2026-12-08d';
 async function chkVer(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==VER)$('up').style.display='flex'}catch(e){}}
 const doUpd=()=>{location.replace(location.pathname+'?u='+Date.now())};
 setTimeout(chkVer,3000);setInterval(chkVer,600000);
