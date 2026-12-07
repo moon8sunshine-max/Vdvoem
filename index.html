@@ -1092,8 +1092,8 @@ function snowT(on){document.documentElement.classList.toggle('nosnow',!on);try{l
 /* объёмное сердце: наклон телефона, палец, блик */
 (function hTilt(){if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;let tx=0,ty=0,gx=0,gy=0,src=0,bb=null,bg=null,lastIn=-1e9,asked=false,sx=9,sy=9;const w=$('hw');if(!w)return;const cl=v=>Math.max(-1,Math.min(1,v));
  addEventListener('deviceorientation',e=>{if(e.beta==null||e.gamma==null)return;if(bb==null){bb=e.beta;bg=e.gamma}bb+=(e.beta-bb)*.015;bg+=(e.gamma-bg)*.015;if(src==2)return;gx=cl((e.gamma-bg)/16);gy=cl((e.beta-bb)/16);if(Math.abs(e.gamma-bg)>.4||Math.abs(e.beta-bb)>.4){src=1;lastIn=performance.now()}});
- const pm=e=>{const r=w.getBoundingClientRect();gx=cl((e.clientX-r.left-r.width/2)/(r.width/2));gy=cl((e.clientY-r.top-r.height/2)/(r.height/2));src=2;lastIn=performance.now()};
- w.addEventListener('pointermove',pm,{passive:true});w.addEventListener('pointerdown',pm,{passive:true});const pu=()=>{if(src==2){src=0;gx=0;gy=0}};w.addEventListener('pointerleave',pu);w.addEventListener('pointerup',()=>setTimeout(pu,350));w.addEventListener('pointercancel',pu);
+ let dn=null,drag=false;const pm=e=>{if(e.pointerType!='mouse'){if(!dn)return;if(!drag&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<14)return;drag=true}const r=w.getBoundingClientRect();gx=cl((e.clientX-r.left-r.width/2)/(r.width/2));gy=cl((e.clientY-r.top-r.height/2)/(r.height/2));src=2;lastIn=performance.now()};
+ w.addEventListener('pointermove',pm,{passive:true});w.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY];drag=false},{passive:true});const pu=()=>{dn=null;drag=false;if(src==2){src=0;gx=0;gy=0}};w.addEventListener('pointerleave',pu);w.addEventListener('pointerup',pu);w.addEventListener('pointercancel',pu);
  w.addEventListener('click',()=>{if(asked)return;asked=true;const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission=='function')D.requestPermission().catch(()=>{})});
  const fr=t=>{requestAnimationFrame(fr);if(document.hidden||!$('t0').classList.contains('on'))return;let ax=gx,ay=gy;if(t-lastIn>2500){ax=Math.sin(t/1700)*.28;ay=Math.cos(t/2300)*.16}tx+=(ax-tx)*.09;ty+=(ay-ty)*.09;if(Math.abs(tx-sx)>.002||Math.abs(ty-sy)>.002){sx=tx;sy=ty;w.style.setProperty('--tx',tx.toFixed(3));w.style.setProperty('--ty',ty.toFixed(3))}};requestAnimationFrame(fr)})();
 
@@ -1300,7 +1300,7 @@ Object.assign(window,{cnUpload,cnUpX,cnPickV,cnDelV});
 
 Object.assign(window,{cnJoin,cnToggle,cnSkip,cnScrub,cnScrubEnd,cnStart,cnPick,cnReact,cnMsg,cnFs});
 
-const VER='2026-12-08b';
+const VER='2026-12-08c';
 async function chkVer(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==VER)$('up').style.display='flex'}catch(e){}}
 const doUpd=()=>{location.replace(location.pathname+'?u='+Date.now())};
 setTimeout(chkVer,3000);setInterval(chkVer,600000);
