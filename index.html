@@ -98,7 +98,7 @@ nav .i{display:block;margin:0 auto 2px}.c h3 .i{--s:22px;margin-right:6px}
 .days{text-align:center;font-size:56px;font-weight:300;line-height:1.05}.dl{text-align:center;color:var(--mu);margin-bottom:2px}
 .hw{position:relative;width:270px;height:270px;margin:4px auto 0;cursor:pointer;user-select:none;touch-action:manipulation;filter:drop-shadow(0 0 22px #ff8fb155)}
 .hs{position:absolute;inset:0;background:url(hearts.png) no-repeat;background-size:500% 100%;background-position:calc(var(--k)*25%) 0;opacity:0;transition:opacity .25s}
-.fh{position:absolute;width:28px;height:28px;background:url(fly.png) no-repeat;background-size:300% 100%;background-position:calc(var(--k)*50%) 0;pointer-events:none;will-change:transform,opacity;z-index:3}
+.fh{position:absolute;width:28px;height:28px;background:url(hpart.webp) no-repeat;background-size:400% 100%;background-position:calc(var(--k)*33.333%) 0;pointer-events:none;will-change:transform,opacity;z-index:3}
 .cap{text-align:center}.cap small{color:var(--mu);display:block}
 .bar{height:8px;border-radius:8px;background:#ffffff1a;margin:10px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0;transition:width .2s}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
@@ -575,8 +575,8 @@ function paintAv(el,dot,u){const p=u?profs[u]||{}:{},u2=avUrl(u),w=el.parentNode
 function burst(n,mine){const h=$('hw');
  if(mine)h.animate([{transform:'scale(1) translateY(0)'},{transform:'scale(1.08) translateY(-9px)',offset:.3},{transform:'scale(.985) translateY(2px)',offset:.65},{transform:'scale(1) translateY(0)'}],{duration:420,easing:'cubic-bezier(.3,1.4,.5,1)'});
  else h.animate([{transform:'scale(1)'},{transform:'scale(1.045)',offset:.4},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});
- for(let i=0;i<n;i++){const s=document.createElement('span'),z=20+Math.random()*24;s.className='fh';s.style.setProperty('--k',Math.floor(Math.random()*3));s.style.width=s.style.height=z+'px';s.style.left=(22+Math.random()*50)+'%';s.style.top=(22+Math.random()*40)+'%';h.appendChild(s);
-  const dx=(Math.random()-.5)*240,dy=-(80+Math.random()*170),rot=(Math.random()-.5)*140,sc=.7+Math.random()*.9;
+ for(let i=0;i<n;i++){const s=document.createElement('span'),z=14+Math.random()*16;s.className='fh';s.style.setProperty('--k',Math.floor(Math.random()*4));s.style.width=s.style.height=z+'px';s.style.left=(34+Math.random()*28)+'%';s.style.top=(18+Math.random()*16)+'%';h.appendChild(s);
+  const dx=(Math.random()-.5)*260,dy=-(110+Math.random()*150),rot=(Math.random()-.5)*140,sc=.7+Math.random()*.9;
   s.animate([{transform:'translate(0,0) rotate(0deg) scale(.4)',opacity:0},{opacity:1,offset:.2},{transform:'translate('+dx+'px,'+dy+'px) rotate('+rot+'deg) scale('+sc+')',opacity:0}],{duration:900+Math.random()*1100,delay:Math.random()*140,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'}).onfinish=()=>s.remove()}}
 function tap(){pend++;try{navigator.vibrate&&navigator.vibrate([14,40,10])}catch(e){}burst(5+Math.floor(Math.random()*4),true);heartUI();clearTimeout(tmr);tmr=setTimeout(flush,350)}
 async function flush(){const n=pend;if(!n||!pid)return;pend=0;const same=P.tapDay==today,cur=same?(P.taps||0):0,u={last:{by:U.uid,at:Date.now()},['th.'+today]:increment(n)};if(same)u.taps=increment(n);else{u.taps=n;u.tapDay=today}if(cur+n>=500&&P.fullDay!=today){u.fullDay=today;u.fulls=increment(1)}try{await updateDoc(pref(),u)}catch(e){pend+=n;er(e)}}
@@ -1100,6 +1100,8 @@ function snowT(on){document.documentElement.classList.toggle('nosnow',!on);try{l
 /* стеклянные сердечки на нитях: сохраняем форму при растянутом viewBox */
 function thFit(){const v=document.querySelector('.thr');if(!v)return;const r=v.getBoundingClientRect();if(!r.width)return;const px=19,wu=px/(r.width/100),hu=px/(r.height/40);document.querySelectorAll('.thr .hgm').forEach(e=>{e.setAttribute('width',wu.toFixed(2));e.setAttribute('height',hu.toFixed(2));e.setAttribute('x',(-wu/2).toFixed(2));e.setAttribute('y',(-hu/2).toFixed(2))})}
 addEventListener('resize',thFit);setTimeout(thFit,50);setTimeout(thFit,1200);
+function navVV(){const n=$('nv'),vv=window.visualViewport;if(!n||!vv)return;const gap=innerHeight-(vv.height+vv.offsetTop),off=(gap>1&&gap<120&&vv.scale<1.02)?Math.round(gap):0,t=off?'translateY('+(-off)+'px)':'';if(n.style.transform!=t){n.style.transform=t;try{muMini()}catch(e){}}}
+if(window.visualViewport){visualViewport.addEventListener('resize',navVV);visualViewport.addEventListener('scroll',navVV)}addEventListener('scroll',navVV,{passive:true});
 function sbsT(){const e=document.getElementById('sbs'),o=!e.classList.contains('open');e.classList.toggle('open',o);try{localStorage.setItem('vd_sbs',o?'1':'0')}catch(_){}}
 try{if(localStorage.getItem('vd_sbs')=='1')document.getElementById('sbs').classList.add('open')}catch(_){}
 function sceneT(on){document.documentElement.classList.toggle('scn',on);try{localStorage.setItem('vd_scene',on?'1':'0')}catch(e){}note(on?'🏰 Зимний фон включён':'Обычный фон')}
@@ -1298,7 +1300,7 @@ Object.assign(window,{cnUpload,cnUpX,cnPickV,cnDelV});
 
 Object.assign(window,{cnJoin,cnToggle,cnSkip,cnScrub,cnScrubEnd,cnStart,cnPick,cnReact,cnMsg,cnFs});
 
-const VER='2026-12-08a';
+const VER='2026-12-08b';
 async function chkVer(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==VER)$('up').style.display='flex'}catch(e){}}
 const doUpd=()=>{location.replace(location.pathname+'?u='+Date.now())};
 setTimeout(chkVer,3000);setInterval(chkVer,600000);
